@@ -148,10 +148,15 @@ h2{font-size:clamp(24px,2.7vw,50px);transform:skew(-5deg);width:fit-content;max-
 footer{padding:30px 0 46px;flex-wrap:wrap;border-top:1px solid #8a1212;font-size:15px}
 footer .brand{font-size:19px}
 footer nav{flex-wrap:wrap;gap:22px}
-.site-stats,.site-stat{gap:8px;flex-wrap:wrap}
-.site-stat{font-size:12px;font-weight:bold;padding-right:10px}
+.site-stats{justify-content:center;gap:0;background:linear-gradient(90deg,#090909,#190506 50%,#090909);border-bottom:1px solid #981015}
+.site-stat{position:relative;justify-content:center;gap:9px;min-height:46px;padding:0 clamp(16px,2.4vw,48px);font-size:16px;font-weight:700;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.site-stat+.site-stat:before{content:'';position:absolute;left:0;top:24%;height:52%;width:2px;transform:skew(-18deg);background:#c91019}
 .site-stat img{object-fit:contain}
-.stat-label{font-size:10px;color:#ddd}
+.stat-label{font-size:11px;letter-spacing:.045em;color:#e4dcdc}
+.stat-plus{color:#ff4047;font-size:19px}
+.stat-action.is-added .stat-plus{visibility:hidden}
+.stat-action:hover,.stat-action:focus-visible{background:#ff15151a;color:#fff}
+.stat-action:focus-visible{outline-offset:-3px}
 html:has(dialog[open]){overflow:hidden}
 dialog{background:linear-gradient(130deg,#181818,#030303);color:white;border:2px solid #f11219;border-radius:12px;max-width:94vw;max-height:92dvh;width:540px;padding:46px 32px 32px;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.78)}
@@ -257,10 +262,12 @@ dialog p{margin-block:12px;line-height:1.45;color:#e1e1e1}
  .grid .badge{padding:.37em .7em}
  .extras,footer{font-size:14px}
  footer{display:grid;gap:18px}
- .site-stats{gap:6px}
- .stat-label{display:none}
- .site-stat{padding-right:2px;gap:4px}
- .site-stat img{width:21px;height:21px}
+ .site-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:max(0px,(100% - 510px)/2)}
+ .site-stat{display:grid;grid-template-columns:auto auto auto;gap:2px clamp(2px,1vw,6px);min-height:52px;padding:5px 0;align-content:center;font-size:clamp(12px,3.8vw,16px)}
+ .stat-label{grid-row:1;grid-column:1/-1;text-align:center;font-size:clamp(9px,2.6vw,11px);letter-spacing:0}
+ .site-stat img{height:clamp(18px,5.6vw,24px);width:clamp(18px,5.6vw,24px)}
+ .stat-plus{font-size:16px}
+ .site-stat+.site-stat:before{transform:none;width:1px;top:20%;height:60%}
  #menu{padding-inline:18px}
  .watch-models{columns:1}
 }
