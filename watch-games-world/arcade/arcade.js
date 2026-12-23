@@ -142,7 +142,7 @@
     strip.replaceChildren(); full.hidden=false; videos.hidden=true;
     detail.showModal(); detail.scrollTop=0; $('.copy').scrollTop=0;
     try{
-      manifest ||= fetch('arcade/media.json?v=20261223-crazy').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+      manifest ||= fetch('arcade/media.json?v=20261224-new-games').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
       const data=await manifest;
       if(token!==generation||!detail.open)return;
       list=data[d.catalogId];
