@@ -357,3 +357,19 @@ header .brand .controller-logo canvas{display:block;width:100%;height:100%}
 header .brand .controller-logo:not(.controller-ready){transform-style:preserve-3d;animation:controller-fallback-spin 18s linear infinite,controller-fallback-glow 2.2s ease-in-out infinite}
 header .brand .controller-logo:not(.controller-ready)::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 2px at 70.5% 28%,#fff2a1 0,#ffce00 45%,transparent 100%),radial-gradient(circle 2px at 66.7% 34%,#b4eaff 0,#168dff 45%,transparent 100%),radial-gradient(circle 2px at 75.1% 34%,#ffb4b4 0,#ff2020 45%,transparent 100%),radial-gradient(circle 2px at 71.3% 40%,#d1ffbe 0,#32ff45 45%,transparent 100%);animation:controller-fallback-leds 1.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){header .brand .controller-logo:not(.controller-ready),header .brand .controller-logo:not(.controller-ready)::after{animation:none}}
+
+/* Continuous red-to-black studio wordmark. */
+header .brand .brand-name{
+  color:#ed242a;
+  background:linear-gradient(110deg,#ff4a42 0%,#e60019 18%,#270307 39%,#080304 50%,#a80013 67%,#ff4a42 82%,#e60019 100%);
+  background-size:250% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.35px rgba(255,73,71,.8);
+  filter:drop-shadow(0 0 3px rgba(237,20,28,.62));
+  animation:studio-red-black 6s linear infinite,studio-red-glow 3s ease-in-out infinite alternate;
+}
+@keyframes studio-red-black{from{background-position:0% 50%}to{background-position:250% 50%}}
+@keyframes studio-red-glow{from{filter:drop-shadow(0 0 2px rgba(200,10,20,.4))}to{filter:drop-shadow(0 0 6px rgba(255,35,35,.85))}}
+@media(prefers-reduced-motion:reduce){header .brand .brand-name{animation:none;background-position:25% 50%}}
