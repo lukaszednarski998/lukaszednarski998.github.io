@@ -58,12 +58,17 @@
       if(e.target===el && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) el.close();
     });
   }
+  const extraContact = document.createElement('p');
+  const extraEmail = document.createElement('a');
+  extraContact.hidden = true;
+  extraContact.appendChild(extraEmail);
+  $('#email').after(extraContact);
   for(const name of ['trial','support','contact']) {
     for(const trigger of $$('[data-'+name+']')) trigger.onclick=()=>{
       menu.close();
       if(name==='contact') {
         $('video').pause();
-        $('#email').hidden=true; $('#reveal').hidden=false;
+        $('#email').hidden=true; extraContact.hidden=true; $('#reveal').hidden=false;
       }
       $('#'+name).showModal();
     };
@@ -71,7 +76,10 @@
   $('#reveal').onclick=()=>{
     const email=$('#email');
     email.textContent=['lukaszbednarski998','interia.pl'].join('@');
-    email.href='mailto:'+email.textContent; email.hidden=false; $('#reveal').hidden=true; email.focus();
+    email.href='mailto:'+email.textContent;
+    extraEmail.textContent=['lukaszbednarski99899','gmail.com'].join('@');
+    extraEmail.href='mailto:'+extraEmail.textContent;
+    email.hidden=false; extraContact.hidden=false; $('#reveal').hidden=true; email.focus();
   };
   function route(hash) {
     if (['#watch-apps','#phone-apps','#watch-games','#phone-games','#games','#apps'].includes(hash)) {
