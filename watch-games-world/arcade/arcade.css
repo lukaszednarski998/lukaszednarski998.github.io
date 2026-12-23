@@ -373,3 +373,17 @@ header .brand .brand-name{
 @keyframes studio-red-black{from{background-position:0% 50%}to{background-position:250% 50%}}
 @keyframes studio-red-glow{from{filter:drop-shadow(0 0 2px rgba(200,10,20,.4))}to{filter:drop-shadow(0 0 6px rgba(255,35,35,.85))}}
 @media(prefers-reduced-motion:reduce){header .brand .brand-name{animation:none;background-position:25% 50%}}
+
+/* A soft moving highlight marks available games. */
+.tile[data-kind="games"][data-available="true"] .footline .badge{
+  background:linear-gradient(110deg,#b80008 0%,#ed1018 32%,#ff9991 49%,#ed1018 64%,#b80008 100%);
+  background-size:250% 100%;
+  animation:available-highlight 3.8s ease-in-out infinite alternate;
+}
+@keyframes available-highlight{
+  from{background-position:0% 50%}
+  to{background-position:100% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+  .tile[data-kind="games"][data-available="true"] .footline .badge{animation:none}
+}
