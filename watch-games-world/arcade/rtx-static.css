@@ -16,3 +16,45 @@
 .stage .rtx-banner-row .rtx-device{height:auto;min-height:0;aspect-ratio:1.72;overflow:hidden}
 .stage .rtx-banner-row .rtx-device canvas{position:absolute;inset:0}
 .stage:has(.rtx-banner-row){padding-bottom:clamp(6px,.65vw,12px)}
+
+/* Premium watch faces: full-width, seamlessly set above the RTX models. */
+.rtx-premium-faces{width:100%;max-width:2400px;margin:clamp(4px,.75vw,14px) auto 0;padding:clamp(8px,1vw,18px) 1.5vw 6px;box-sizing:border-box;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.3vw,26px);align-items:start;isolation:isolate}
+.rtx-premium-faces .premium-device{min-width:0;margin:0;padding:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.rtx-premium-faces .premium-assembly{position:relative;width:min(81%,176px);aspect-ratio:1;display:grid;place-items:center;isolation:isolate;margin:12px auto 4px}
+.rtx-premium-faces .premium-assembly:before{content:"";position:absolute;z-index:-1;bottom:-15%;left:0;right:0;height:26%;background:radial-gradient(ellipse,#ec192a56 0%,#8c0b1440 24%,transparent 69%);filter:blur(4px)}
+.rtx-premium-faces .premium-case{position:absolute;inset:0;--r:24%;--metal:conic-gradient(from 25deg,#16191e,#4e555e 12%,#b1b8c2 19%,#242830 37%,#101317 57%,#646970 66%,#15191c 90%,#16191e);--accent:#d51927;background:var(--metal);border-radius:var(--r);box-shadow:0 12px 19px #000b,3px 4px 0 #070708,0 0 0 1px #34383d,0 0 20px #000;isolation:isolate;display:grid;place-items:center}
+.rtx-premium-faces .premium-case.round{--r:50%}
+.rtx-premium-faces .premium-case.silver{--metal:conic-gradient(from 30deg,#99a1aa,#333840 13%,#d1d6dc 20%,#f0f3f5 25%,#60666c 44%,#282d34 56%,#a7acb4 65%,#505860 80%,#e0e5e9 94%,#99a1aa);--accent:#a4a7ad}
+.rtx-premium-faces .premium-case.graphite{--metal:conic-gradient(from -20deg,#1d2024,#737b83 9%,#121518 16%,#373e44 29%,#80868a 35%,#15191d 45%,#20262b 68%,#565c62 80%,#0d0f13 92%,#1d2024);--accent:#e5323f}
+.rtx-premium-faces .premium-case.titanium{--metal:conic-gradient(from -15deg,#85898e,#43494b 12%,#c6c7c7 22%,#737b82 33%,#343a42 42%,#9ea3aa 64%,#30363a 82%,#aeb4b6 96%,#85898e);--accent:#bd7a4e}
+.rtx-premium-faces .premium-case.carbon{--metal:conic-gradient(from 45deg,#16191e,#4e5860 12%,#20242a 23%,#848d96 32%,#1a1e21 40%,#101315 60%,#535b62 81%,#252a31 94%,#16191e);--accent:#bc1826}
+.rtx-premium-faces .premium-case.steel{--metal:conic-gradient(from 15deg,#6e7983,#c4d2d7 10%,#58626b 23%,#e1e6e9 31%,#41494f 44%,#1a2026 65%,#9da6ac 77%,#333a44 88%,#6e7983);--accent:#d31b2c}
+.rtx-premium-faces .premium-case:before{content:"";position:absolute;inset:3%;z-index:0;border-radius:inherit;background:repeating-linear-gradient(110deg,#ffffff06 0 0.6px,#0000000e 0.8px 1.4px,transparent 1.6px 2.4px);border:1px solid #ffffff36;box-shadow:inset 0 2px 3px #ffffff38,inset 0 -3px 5px #000c;pointer-events:none}
+.rtx-premium-faces .premium-case:after{content:"";position:absolute;inset:7%;border-radius:inherit;border:1px solid var(--accent);opacity:.68;box-shadow:inset 0 0 4px #000;pointer-events:none}
+.rtx-premium-faces .premium-screen{position:absolute;inset:9.5%;overflow:hidden;border-radius:20%;background:#030408;box-shadow:0 0 0 1px #1a1b1e,0 0 0 3px #07080b,inset 0 0 8px #000;z-index:1}
+.rtx-premium-faces .round .premium-screen{border-radius:50%;inset:10.5%}
+.rtx-premium-faces .premium-screen video,.rtx-premium-faces .premium-screen .premium-poster{position:absolute;inset:0;object-fit:contain;display:block;width:100%;height:100%;max-width:none;max-height:none;background:#040405;pointer-events:none}
+.rtx-premium-faces .round .premium-screen video,.rtx-premium-faces .round .premium-screen .premium-poster{object-fit:cover}
+.rtx-premium-faces .premium-screen:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(132deg,#fff1,transparent 23%,transparent 78%,#e2f5ff0b);box-shadow:inset 0 0 0 1px #ffffff16}
+.rtx-premium-faces .premium-lug{position:absolute;z-index:-1;left:25%;right:25%;height:13%;border-radius:8px;background:linear-gradient(90deg,#181b21,#535960 10%,#31363d 26%,#888b91 48%,#343a42 72%,#15171a);border:1px solid #49515a;box-shadow:0 2px 3px #000}
+.rtx-premium-faces .premium-lug.top{top:-5%}
+.rtx-premium-faces .premium-lug.bottom{bottom:-5%;transform:rotate(180deg)}
+.rtx-premium-faces .round .premium-lug{left:28%;right:28%}
+.rtx-premium-faces .premium-crown{position:absolute;right:-7%;top:34%;width:9%;height:26%;border-radius:4px;z-index:0;background:repeating-linear-gradient(0deg,#181c21 0 3px,#707981 4px 5px,#161a20 6px 7px);box-shadow:inset -2px 0 1px #0e0e0f,0 0 0 1px #4e555d}
+.rtx-premium-faces .premium-crown:after{content:"";position:absolute;top:3%;bottom:3%;right:0;width:17%;background:var(--accent);border-radius:2px;box-shadow:0 0 1px #070809}
+.rtx-premium-faces .premium-key{position:absolute;right:-4%;top:68%;width:6%;height:13%;background:linear-gradient(#92999e,#33383d 50%,#1d2024);border:1px solid #545b62;border-radius:4px;box-shadow:0 1px 2px #000}
+.rtx-premium-faces .square .premium-crown{top:29%;height:22%}
+.rtx-premium-faces .round .premium-ring{position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(from -.65deg,#b0b4ba 0deg 1.2deg,transparent 1.2deg 15deg);mask-image:radial-gradient(circle,transparent 0 66%,#000 67% 71%,transparent 72%);opacity:.7;pointer-events:none}
+.rtx-premium-faces .premium-game-name{color:#f5f6f7;font-family:Arial,Helvetica,sans-serif;font-size:clamp(10px,1.05vw,16px);font-weight:850;font-style:italic;letter-spacing:.015em;line-height:1.13;text-transform:uppercase;margin:0;min-height:2.26em;text-wrap:balance}
+.rtx-premium-faces .premium-game-name span{color:#f32834}
+.rtx-premium-faces .premium-material{color:#bbc0c4;font-family:Arial,Helvetica,sans-serif;font-size:clamp(8px,.72vw,12px);letter-spacing:.09em;text-transform:uppercase}
+@media(min-width:701px){
+ .stage .rtx-banner-row #trial-notice{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:0;max-width:100%;width:calc(100% - clamp(34px,4.2vw,92px));margin:0 auto;padding:.28em .66em;font-size:clamp(10px,1.04vw,21px);line-height:1.13}
+ .stage .rtx-banner-row #trial-notice [data-trial]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:.22em;min-width:0;width:100%;padding:0}
+ .stage .rtx-banner-row #trial-notice [data-trial] span{position:relative;display:block;padding:0 .42em;min-width:0;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.13}
+ .stage .rtx-banner-row #trial-notice [data-trial] span+span:before{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);margin:0;width:.30em;height:.30em}
+ .stage .rtx-banner-row #trial-notice [data-contact]{min-width:0;max-width:100%;margin-left:.5em;padding-left:.65em;white-space:nowrap;gap:.25em}
+ .stage .rtx-banner-row #trial-notice [data-contact]:before{width:2px}
+}
+@media(max-width:900px){.rtx-premium-faces{gap:7px}.rtx-premium-faces .premium-assembly{width:85%}.rtx-premium-faces .premium-game-name{font-size:11px}}
+@media(max-width:700px){.rtx-premium-faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 5px;padding:8px 10px 4px}.rtx-premium-faces .premium-assembly{width:min(79%,150px);margin:9px auto 2px}.rtx-premium-faces .premium-game-name{font-size:11px;min-height:2.2em}.rtx-premium-faces .premium-device{gap:6px}.rtx-premium-faces .premium-material{display:none}}
