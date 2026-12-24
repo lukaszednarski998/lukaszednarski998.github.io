@@ -96,9 +96,11 @@ function createScreenOverlay(slot,clip,watch){
  };
 }
 function showFallback(slot,watch){
- slot.hidden=false;slot.replaceChildren();
+ slot.hidden=false;slot.dataset.rtxReady='0';slot.dataset.rtxMode='light';slot.replaceChildren();
  const clip=gameClips[watch?'watch':'phone'],{tl,tr,bl,size}=clip.frame;
- const image=new Image();image.src=fallbackPhotos[watch?'watch':'phone'];image.alt='';
+ const image=new Image();image.alt='';
+ image.onload=()=>{slot.dataset.rtxReady='1';};image.src=fallbackPhotos[watch?'watch':'phone'];
+ if(image.complete&&image.naturalWidth)slot.dataset.rtxReady='1';
  image.style.cssText='display:block;position:absolute;left:2%;width:96%;object-fit:contain;object-position:center bottom;pointer-events:none';slot.append(image);
  const overlay=createScreenOverlay(slot,clip,watch);
  let visible=false;
@@ -206,6 +208,11 @@ function addFan(mesh,position,radius,phone){
 }
 for(const slot of document.querySelectorAll('[data-rtx-model]')){
  const watch=slot.dataset.rtxModel.includes('watch');
+ // Phones and tablets use the original high-quality rendered model plus the same real films.
+ // Keep the 25 MB of mesh data and two WebGL contexts off mobile GPUs.
+ const lightweight=innerWidth<=900||matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+ if(lightweight){showFallback(slot,watch);continue;}
+ slot.dataset.rtxMode='3d';
  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,100);
  scene.add(new THREE.HemisphereLight(0xf2f7ff,0x33394d,1.7));
  const light=new THREE.DirectionalLight(0xf7fbff,3.8);light.position.set(4,5,6);scene.add(light);
@@ -255,7 +262,7 @@ for(const slot of document.querySelectorAll('[data-rtx-model]')){
    camera.position.copy(direction).multiplyScalar(Math.max(4,size.length()*2));
    camera.lookAt(0,0,0);
    let visible=false,last=0,raf=0;
-   const draw=()=>{if(!failed)renderer.render(scene,camera);};
+   const draw=()=>{if(failed)return;try{renderer.render(scene,camera);if(renderer.getContext().isContextLost()){fallback();return;}slot.dataset.rtxReady='1';}catch(e){fallback();}};
    const resize=()=>{
      const w=slot.clientWidth,h=slot.clientHeight;if(failed||!w||!h)return;
      const target=presentationHeight(w,h);
