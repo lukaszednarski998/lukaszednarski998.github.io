@@ -52,7 +52,7 @@
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') languages.open=false; });
   for (const el of $$('dialog')) {
-    el.querySelector('.close').onclick = () => el.close();
+    const closeButton=el.querySelector('.close'); if(closeButton) closeButton.onclick = () => el.close();
     el.addEventListener('click',e=>{
       const r=el.getBoundingClientRect();
       if(e.target===el && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) el.close();
