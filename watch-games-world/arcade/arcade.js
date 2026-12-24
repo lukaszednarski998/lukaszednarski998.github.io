@@ -386,3 +386,42 @@ function initDevices(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initDevices,{once:true});else initDevices();
 })();
+
+;(()=>{
+async function upgrade(){
+const host=document.getElementById('studioDevices');if(!host)return;
+const css=document.createElement('style');css.textContent=`
+#siteStats:has(#studioClock){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:0!important}
+#siteStats #studioClock{flex:0 0 auto!important;margin-left:auto!important;padding:5px 12px!important;min-width:0!important;width:auto!important;box-sizing:border-box!important;transform:none!important;overflow:visible!important}
+#siteStats #studioClock:before,#siteStats #studioClock:after{display:none!important}
+#studioClock time,#studioClock .clock-date{font-variant-numeric:tabular-nums;white-space:nowrap!important;line-height:1.35!important}
+#studioDevices{height:clamp(125px,17vw,280px)!important;overflow:hidden}
+#studioDevices canvas{width:100%;height:100%;display:block}
+@media(max-width:600px){#siteStats #studioClock{padding:3px 6px!important}#siteStats #studioClock time{font-size:11px!important}#studioDevices{height:clamp(95px,28vw,170px)!important}}
+`;document.head.append(css);
+try{
+const T=await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.6;
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,100);camera.position.set(0,2.1,9);camera.lookAt(0,.1,0);
+scene.add(new T.HemisphereLight(0xffe6eb,0x33101b,2.5));for(const [x,y,z,c,p] of [[-4,5,4,0xffffff,55],[4,2,-3,0xff153e,75],[0,-2,3,0xff4260,20]]){const l=new T.PointLight(c,p);l.position.set(x,y,z);scene.add(l)}
+const metal=new T.MeshStandardMaterial({color:0x77747c,metalness:.85,roughness:.25}),dark=new T.MeshStandardMaterial({color:0x16161d,metalness:.55,roughness:.32}),red=new T.MeshStandardMaterial({color:0x7d1428,emissive:0xff1538,emissiveIntensity:1.8});
+const rounded=(w,h,r,depth,mat)=>{const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return new T.Mesh(new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:3,steps:1,curveSegments:18}),mat)};
+const watch=new T.Group(),phone=new T.Group();scene.add(watch,phone);watch.position.x=-1.05;phone.position.x=1.02;
+const disk=(r,d,mat)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,d,80),mat);m.rotation.x=Math.PI/2;return m};
+watch.add(disk(.69,.24,metal));const bezel=disk(.64,.27,dark);watch.add(bezel);
+for(const y of [-.99,.99]){const strap=rounded(.65,.85,.14,.12,dark);strap.position.set(0,y,-.15);watch.add(strap);for(let j=0;j<5;j++){const ridge=rounded(.56,.035,.01,.015,metal);ridge.position.set(0,y-.25+j*.11,-.005);watch.add(ridge)}}
+for(const y of [-.19,.22]){const button=rounded(.12,.22,.04,.13,metal);button.position.set(.68,y,-.04);watch.add(button)}
+phone.add(rounded(1.12,2.28,.13,.16,metal));const back=rounded(1.04,2.2,.11,.025,dark);back.position.z=-.035;phone.add(back);
+for(let j=0;j<3;j++){const lens=disk(.115,.055,metal);lens.position.set(-.31,.79-j*.29,-.09);phone.add(lens);const glass=disk(.085,.06,dark);glass.position.copy(lens.position);glass.position.z=-.13;phone.add(glass)}
+const screenMat1=new T.MeshBasicMaterial({color:0xffffff}),screenMat2=screenMat1.clone();const ws=new T.Mesh(new T.CircleGeometry(.59,80),screenMat1);ws.position.z=.15;watch.add(ws);const ps=rounded(1.025,2.17,.1,.005,screenMat2);ps.position.z=.19;phone.add(ps);
+const dot=disk(.035,.01,dark);dot.position.set(0,.99,.23);phone.add(dot);
+const ringGroup=new T.Group();ringGroup.position.y=-1.43;scene.add(ringGroup);for(let j=0;j<5;j++){const ring=new T.Mesh(new T.TorusGeometry(.65+j*.25,.008,8,100),new T.MeshBasicMaterial({color:0xff294c,transparent:true,opacity:.8-j*.1}));ring.rotation.x=Math.PI/2;ringGroup.add(ring)}
+const points=[];for(let j=0;j<90;j++){const a=j*2.39996;points.push(Math.cos(a)*(1+j%5*.23),-1.3+(j%17)*.12,Math.sin(a)*(1+j%5*.23))}const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(points,3));scene.add(new T.Points(pg,new T.PointsMaterial({color:0xff4260,size:.022,transparent:true,opacity:.65})));
+const source=host.querySelector('img');let last='';const loader=new T.TextureLoader();function texture(){if(!source||source.src===last)return;last=source.src;loader.load(last,tex=>{tex.colorSpace=T.SRGBColorSpace;for(const m of [screenMat1,screenMat2]){m.map=tex;m.needsUpdate=true}})}
+host.append(renderer.domElement);for(const el of Array.from(host.children))if(el!==renderer.domElement)el.style.display='none';
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(7,7.8/camera.aspect);camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+renderer.setAnimationLoop(ms=>{if(document.hidden)return;texture();const t=ms*.001;watch.rotation.y=t*.65;phone.rotation.y=t*.65+.5;watch.position.y=Math.sin(t*1.5)*.09;phone.position.y=Math.sin(t*1.5+1)*.09;ringGroup.rotation.y=t*.4;renderer.render(scene,camera)});
+}catch(e){console.error('Studio WebGL devices',e)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',upgrade,{once:true});else upgrade();
+})();
