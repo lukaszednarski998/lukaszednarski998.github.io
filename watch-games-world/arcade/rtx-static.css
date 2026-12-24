@@ -10,3 +10,9 @@
 .rtx-banner-row .rtx-device[data-rtx-model="rtx-watch.glb"]{grid-column:1}
 .rtx-banner-row .rtx-device[data-rtx-model="rtx-phone.glb"]{grid-column:3}
 @media(max-width:700px){.rtx-banner-row .rtx-device[data-rtx-model="rtx-phone.glb"]{grid-column:2}}
+
+/* Compact frame follows each device column's width, keeping both silhouettes large. */
+.stage .rtx-banner-row{margin-top:clamp(2px,.4vw,8px)}
+.stage .rtx-banner-row .rtx-device{height:auto;min-height:0;aspect-ratio:1.72;overflow:hidden}
+.stage .rtx-banner-row .rtx-device canvas{position:absolute;inset:0}
+.stage:has(.rtx-banner-row){padding-bottom:clamp(6px,.65vw,12px)}
