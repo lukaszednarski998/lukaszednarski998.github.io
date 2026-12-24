@@ -280,23 +280,27 @@ const canvas=make('svg',{viewBox:'0 0 1200 650',role:'img','aria-label':d.queryS
 const status=document.createElement('div');status.style.cssText='padding:20px;text-align:center;color:#ff8899';status.textContent='…';stage.append(status);
 let loaded=false,loading=false;
 async function load(){if(loaded||loading)return;loading=true;try{
-const [geo,topo,world]=await Promise.all([import('https://cdn.jsdelivr.net/npm/d3-geo@3/+esm'),import('https://cdn.jsdelivr.net/npm/topojson-client@3/+esm'),fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]);
+const [geo,topo,world]=await Promise.all([import('https://cdn.jsdelivr.net/npm/d3-geo@3/+esm'),import('https://cdn.jsdelivr.net/npm/topojson-client@3/+esm'),fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]);
 const features=topo.feature(world,world.objects.countries),projection=geo.geoNaturalEarth1().fitExtent([[25,25],[1175,625]],{type:'Sphere'}),path=geo.geoPath(projection);
 canvas.innerHTML='<defs><linearGradient id="geoLand" x2="0" y2="1"><stop stop-color="#6e192d"/><stop offset="1" stop-color="#210a16"/></linearGradient><filter id="geoHalo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="geoDots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="#ff6379" opacity=".65"/></pattern><clipPath id="geoClip"></clipPath></defs>';
 canvas.querySelector('#geoClip').append(make('path',{d:path(features)}));
 canvas.append(make('path',{d:path(geo.geoGraticule10()),fill:'none',stroke:'#602135','stroke-width':'.6',opacity:'.6'}));
 const land=make('g');canvas.append(land);for(const f of features.features){const p=make('path',{d:path(f),class:'geo-country'});const t=make('title');t.textContent=f.properties.name; p.append(t);land.append(p)}
 canvas.append(make('rect',{width:1200,height:650,fill:'url(#geoDots)','clip-path':'url(#geoClip)','pointer-events':'none'}));
-const cities=[[-74,40.7],[-118,34],[-46,-23],[18,52],[0,51],[28,-26],[55,25],[77,28],[139,35],[103,1],[151,-33],[37,55],[-99,19],[121,31]];
-const hub=projection(cities[3]);const arcs=make('g',{fill:'none','pointer-events':'none'});canvas.append(arcs);
-for(const c of cities){const [x,y]=projection(c);if(c!==cities[3]){const a='M'+hub.join(',')+' Q'+((hub[0]+x)/2)+','+(Math.min(hub[1],y)-Math.min(130,Math.abs(hub[0]-x)*.22))+' '+x+','+y;arcs.append(make('path',{d:a,stroke:'#f13a57','stroke-width':'1.1',opacity:'.5'}),make('path',{d:a,stroke:'#ffb2bf','stroke-width':'1.7',class:'geo-flow',filter:'url(#geoHalo)'}))}const ring=make('circle',{cx:x,cy:y,r:8,fill:'none',stroke:'#ff5675',class:'geo-pulse'});ring.style.animationDelay=(cities.indexOf(c)*.23)+'s';arcs.append(ring,make('circle',{cx:x,cy:y,r:3,fill:'#fff0f2',filter:'url(#geoHalo)'}))}
-// Dense decorative global network; grouped paths keep rendering overhead low.
-const network=make('g',{'pointer-events':'none',fill:'none'});canvas.insertBefore(network,arcs);
+// Every endpoint belongs to a real country polygon.
+const nodes=features.features.filter(f=>f.properties.name!=='Antarctica').map(f=>{
+ const polys=f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[f.geometry.coordinates];
+ const largest=polys.map(coordinates=>({type:'Polygon',coordinates})).sort((a,b)=>geo.geoArea(b)-geo.geoArea(a))[0];
+ let coord=geo.geoCentroid(largest);
+ if(!geo.geoContains(largest,coord)){const bounds=geo.geoBounds(largest);let found=false;for(let j=1;j<30&&!found;j++)for(let k=1;k<30&&!found;k++){const p=[bounds[0][0]+(bounds[1][0]-bounds[0][0])*j/30,bounds[0][1]+(bounds[1][1]-bounds[0][1])*k/30];if(geo.geoContains(largest,p)){coord=p;found=true}}if(!found)coord=largest.coordinates[0][0]}
+ return {name:f.properties.name,point:projection(coord)};
+}).filter(n=>n.point&&n.point.every(Number.isFinite));
+const network=make('g',{'pointer-events':'none',fill:'none'});canvas.append(network);
 let seed=241226;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-const nodes=[];for(let i=0;i<260;i++){const base=cities[i%cities.length];const point=[base[0]+(rand()-.5)*24,Math.max(-55,Math.min(70,base[1]+(rand()-.5)*16))];nodes.push(projection(point))}
-const groups=Array.from({length:16},()=>[]);
-for(let i=0;i<1287;i++){const a=nodes[Math.floor(rand()*nodes.length)],z=nodes[Math.floor(rand()*nodes.length)];const dx=z[0]-a[0];if(Math.abs(dx)<8)continue;const lift=12+Math.abs(dx)*(.08+rand()*.16);groups[i%16].push('M'+a.map(v=>v.toFixed(1)).join(',')+' Q'+((a[0]+z[0])/2).toFixed(1)+','+(Math.min(a[1],z[1])-lift).toFixed(1)+' '+z.map(v=>v.toFixed(1)).join(','))}
-groups.forEach((g,i)=>{const p=make('path',{d:g.join(' '),stroke:i%4===0?'#ff8b9e':'#ff244b','stroke-width':i%4===0?'.85':'.45',opacity:i%4===0?'.32':'.17',class:'geo-flow'});p.style.animationDuration=(3+i%7)+'s';p.style.animationDelay=(-i*.43)+'s';network.append(p)});
+const groups=Array.from({length:20},()=>[]),used=new Set();
+for(let i=0;i<nodes.length;i++){for(let j=0;j<8;j++){let k=Math.floor(rand()*nodes.length),tries=0;while((k===i||used.has([i,k].sort((a,b)=>a-b).join(':')))&&tries++<100)k=Math.floor(rand()*nodes.length);if(k===i)continue;used.add([i,k].sort((a,b)=>a-b).join(':'));const a=nodes[i].point,b=nodes[k].point,dx=Math.abs(a[0]-b[0]);const lift=8+Math.min(150,dx*(.08+rand()*.16));groups[(i+j)%20].push('M'+a.join(',')+' Q'+((a[0]+b[0])/2)+','+(Math.min(a[1],b[1])-lift)+' '+b.join(','))}}
+groups.forEach((g,i)=>{const p=make('path',{d:g.join(' '),stroke:i%4===0?'#ff9aaa':'#ff3153','stroke-width':i%4===0?'.9':'.55',opacity:i%4===0?'.4':'.22',class:'geo-flow'});p.style.animationDuration=(3+i%7)+'s';p.style.animationDelay=(-i*.43)+'s';network.append(p)});
+const dots=make('g');canvas.append(dots);nodes.forEach((n,i)=>{const [x,y]=n.point;const g=make('g');const title=make('title');title.textContent=n.name;g.append(title);const ring=make('circle',{cx:x,cy:y,r:4,fill:'none',stroke:'#ff5675',class:'geo-pulse'});ring.style.animationDelay=(-i*.17)+'s';g.append(ring,make('circle',{cx:x,cy:y,r:2.5,fill:'#fff0f2',stroke:'#ff3153','stroke-width':'.7',filter:'url(#geoHalo)'}));dots.append(g)});
 status.remove();loaded=true;
 const icon=b.querySelector('svg');if(icon){const gp=geo.geoOrthographic().scale(17).translate([20,20]).rotate([0,-15]);const pp=geo.geoPath(gp);icon.replaceChildren(make('circle',{cx:20,cy:20,r:17,fill:'#190611',stroke:'#ff667b'}));const g=make('path',{fill:'#e54c66',stroke:'#ff9ca9','stroke-width':'.15'});icon.append(g);const grid=make('path',{fill:'none',stroke:'#ff7a91','stroke-width':'.25'});icon.append(grid);let last=0;function frame(t){if(t-last>80){last=t;gp.rotate([t*.018,-15]);g.setAttribute('d',pp(features));grid.setAttribute('d',pp(geo.geoGraticule10()))}requestAnimationFrame(frame)}if(matchMedia('(prefers-reduced-motion: reduce)').matches){g.setAttribute('d',pp(features));grid.setAttribute('d',pp(geo.geoGraticule10()))}else requestAnimationFrame(frame)}
 }catch(e){status.textContent='⚠ '+(document.documentElement.lang.startsWith('pl')?'Nie udało się wczytać mapy.':'Map could not be loaded.');}finally{loading=false}}
