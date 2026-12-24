@@ -406,7 +406,7 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,100);camera.pos
 scene.add(new T.HemisphereLight(0xffe6eb,0x33101b,2.5));for(const [x,y,z,c,p] of [[-4,5,4,0xffffff,55],[4,2,-3,0xff153e,75],[0,-2,3,0xff4260,20]]){const l=new T.PointLight(c,p);l.position.set(x,y,z);scene.add(l)}
 const metal=new T.MeshStandardMaterial({color:0x77747c,metalness:.85,roughness:.25}),dark=new T.MeshStandardMaterial({color:0x16161d,metalness:.55,roughness:.32}),red=new T.MeshStandardMaterial({color:0x7d1428,emissive:0xff1538,emissiveIntensity:1.8});
 const rounded=(w,h,r,depth,mat)=>{const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return new T.Mesh(new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:3,steps:1,curveSegments:18}),mat)};
-const watch=new T.Group(),phone=new T.Group();scene.add(watch,phone);watch.position.x=-1.35;phone.position.x=.85;
+const watch=new T.Group(),phone=new T.Group();scene.add(watch,phone);watch.position.x=-1.02;phone.position.x=.92;
 const disk=(r,d,mat)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,d,80),mat);m.rotation.x=Math.PI/2;return m};
 watch.add(disk(.69,.24,metal));const bezel=disk(.64,.27,dark);watch.add(bezel);
 for(const y of [-.99,.99]){const strap=rounded(.65,.85,.14,.12,dark);strap.position.set(0,y,-.15);watch.add(strap);for(let j=0;j<5;j++){const ridge=rounded(.56,.035,.01,.015,metal);ridge.position.set(0,y-.25+j*.11,-.005);watch.add(ridge)}}
@@ -415,11 +415,11 @@ phone.add(rounded(1.12,2.28,.13,.16,metal));const back=rounded(1.04,2.2,.11,.025
 for(let j=0;j<3;j++){const lens=disk(.115,.055,metal);lens.position.set(-.31,.79-j*.29,-.09);phone.add(lens);const glass=disk(.085,.06,dark);glass.position.copy(lens.position);glass.position.z=-.13;phone.add(glass)}
 const screenMat1=new T.MeshBasicMaterial({color:0xffffff}),screenMat2=screenMat1.clone();const wg=new T.CircleGeometry(.59,80);const ws=new T.Mesh(wg,screenMat1);ws.position.z=.15;watch.add(ws);const ps=new T.Mesh(new T.PlaneGeometry(1.025,2.12),screenMat2);ps.position.z=.22;phone.add(ps);
 const dot=disk(.035,.01,dark);dot.position.set(0,.99,.23);phone.add(dot);
-const ringGroup=new T.Group();ringGroup.position.y=-1.43;scene.add(ringGroup);for(let j=0;j<5;j++){const ring=new T.Mesh(new T.TorusGeometry(.65+j*.25,.008,8,100),new T.MeshBasicMaterial({color:0xff294c,transparent:true,opacity:.8-j*.1}));ring.rotation.x=Math.PI/2;ringGroup.add(ring)}
+const ringGroup=new T.Group();ringGroup.position.y=-1.43;for(let j=0;j<5;j++){const ring=new T.Mesh(new T.TorusGeometry(.65+j*.25,.008,8,100),new T.MeshBasicMaterial({color:0xff294c,transparent:true,opacity:.8-j*.1}));ring.rotation.x=Math.PI/2;ringGroup.add(ring)}
 const points=[];for(let j=0;j<90;j++){const a=j*2.39996;points.push(Math.cos(a)*(1+j%5*.23),-1.3+(j%17)*.12,Math.sin(a)*(1+j%5*.23))}const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(points,3));scene.add(new T.Points(pg,new T.PointsMaterial({color:0xff4260,size:.022,transparent:true,opacity:.65})));
-const source=host.querySelector('img');let last='';const loader=new T.TextureLoader();function texture(){if(!source||source.src===last)return;last=source.src;loader.load(last,tex=>{tex.colorSpace=T.SRGBColorSpace;for(const m of [screenMat1,screenMat2]){m.map=tex;m.needsUpdate=true}})}
+const source=host.querySelector('img');let last='';const loader=new T.TextureLoader();function texture(){if(!source||source.src===last)return;last=source.src;loader.load(last,tex=>{tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();for(const m of [screenMat1,screenMat2]){m.map=tex;m.needsUpdate=true}})}
 host.append(renderer.domElement);for(const el of Array.from(host.children))if(el!==renderer.domElement)el.style.display='none';
-function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(9,10.5/camera.aspect);camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(6.6,7.4/camera.aspect);camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
 renderer.setAnimationLoop(ms=>{if(document.hidden)return;texture();const t=ms*.001;watch.rotation.y=t*.65;phone.rotation.y=t*.65+.5;watch.position.y=Math.sin(t*1.5)*.09;phone.position.y=Math.sin(t*1.5+1)*.09;ringGroup.rotation.y=t*.4;renderer.render(scene,camera)});
 }catch(e){console.error('Studio WebGL devices',e)}
 }
@@ -443,3 +443,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 ;(()=>{const s=document.createElement('style');s.textContent='#siteStats:has(#studioClock){grid-template-columns:repeat(3,minmax(0,1fr)) auto auto max-content!important}#studioClock{padding-inline:10px!important;justify-self:end!important}';document.head.append(s)})();
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+#studioDevices{width:100%!important;margin-left:0!important;height:clamp(180px,23vw,360px)!important;overflow:hidden!important}
+#studioDevices:before,.sd-platform{display:none!important}
+#studioDevices canvas{width:100%!important;height:100%!important}
+#siteStats > #studioClock{border-left:1px solid #783238!important;justify-self:end!important;padding:4px 10px!important}
+#studioClock time,#studioClock .clock-date{white-space:nowrap!important}
+@media(max-width:600px){#studioDevices{height:clamp(115px,36vw,210px)!important}#siteStats > #studioClock{padding:3px 5px!important}}
+`;document.head.append(s);
+async function refresh(){const host=document.getElementById('studioDevices');if(!host)return;const source=host.querySelector('img');if(!source)return;let last='';async function update(){const url=host.href;if(!url||url===last)return;last=url;try{const html=await fetch(url).then(r=>r.ok?r.text():Promise.reject());const doc=new DOMParser().parseFromString(html,'text/html');const links=[...doc.querySelectorAll('a[href]')].map(a=>a.href).filter(x=>/\.(png|jpe?g)(\?|$)/i.test(x));if(links.length&&host.href===url){const img=new Image();img.onload=()=>{if(host.href===url)source.src=img.src};img.src=links[0]}}catch(e){}}update();setInterval(update,500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
+})();
