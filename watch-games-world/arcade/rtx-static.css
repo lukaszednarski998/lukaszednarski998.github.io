@@ -5,3 +5,8 @@
 .rtx-device canvas{display:block;width:100%;height:100%}
 @media(max-width:700px){.rtx-banner-row{grid-template-columns:1fr 1fr;gap:4px;width:98%}.rtx-banner-row #trial-notice{grid-column:1/-1;grid-row:2;width:96%;max-width:96%;margin:auto}.rtx-device{height:clamp(140px,40vw,260px)}.rtx-device:last-child{grid-column:2;grid-row:1}}
 .stage:has(.rtx-banner-row){padding-bottom:2vw;background-size:cover}.rtx-banner-row{width:100%;padding-inline:1vw}.rtx-banner-row #trial-notice{font-size:clamp(12px,1.2vw,24px)}
+/* Equal-height device slots in one grid row, even when translated notices wrap. */
+.rtx-banner-row .rtx-device{position:relative;grid-row:1;align-self:center}
+.rtx-banner-row .rtx-device[data-rtx-model="rtx-watch.glb"]{grid-column:1}
+.rtx-banner-row .rtx-device[data-rtx-model="rtx-phone.glb"]{grid-column:3}
+@media(max-width:700px){.rtx-banner-row .rtx-device[data-rtx-model="rtx-phone.glb"]{grid-column:2}}
