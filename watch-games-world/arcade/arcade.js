@@ -238,3 +238,45 @@ svg.innerHTML='<defs><pattern id="worldGrid" width="25" height="25" patternUnits
 for(const [x,y] of [[170,130],[270,300],[510,130],[730,155],[860,350],[500,250],[820,165],[120,115]]){const g=document.createElementNS(ns,'g');g.innerHTML='<circle class="signal" cx="'+x+'" cy="'+y+'" r="9" fill="none" stroke="#ff4455" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#ffb5b5" filter="url(#worldGlow)"/>';svg.append(g)}
 d.append(svg);const p=document.createElement('p');p.textContent=note;d.append(p);const c=document.createElement('button');c.textContent=close;c.onclick=()=>d.close();d.append(c);document.body.append(d);b.onclick=()=>d.showModal();
 })();
+
+/* High fidelity geographic hologram */
+(()=>{
+const b=document.getElementById('studioGlobe'),d=document.getElementById('studioWorld');if(!b||!d)return;
+const old=d.querySelector('svg');if(!old)return;
+const ns='http://www.w3.org/2000/svg', make=(tag,attrs={})=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
+const css=document.createElement('style');css.textContent=`
+#studioWorld{width:min(96vw,1200px);background:radial-gradient(ellipse at 50% 40%,#23070e,#050509 75%);border:1px solid #a93c4a;box-shadow:0 0 70px #780c28, inset 0 0 30px #340b16}
+#studioWorld .geo-stage{position:relative;overflow:hidden;border:1px solid #783344;border-radius:12px;background:radial-gradient(ellipse,#230d19,#030408 80%)}
+#studioWorld .geo-stage svg{border:0;background:transparent;touch-action:pan-y}
+#studioWorld .geo-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 4px,#ff224409 5px 6px)}
+#studioWorld .geo-country{fill:url(#geoLand);stroke:#fa6376;stroke-width:.55;vector-effect:non-scaling-stroke}
+#studioWorld .geo-country:hover{fill:#8a263c;stroke:#fff}
+#studioWorld .geo-pulse{animation:geoPulse 3s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes geoPulse{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.7)}}
+#studioWorld .geo-flow{stroke-dasharray:3 12;animation:geoFlow 5s linear infinite}@keyframes geoFlow{to{stroke-dashoffset:-150}}
+#studioWorld .geo-toolbar{display:flex;justify-content:flex-end;gap:8px;margin:10px 0}
+#studioWorld .geo-toolbar button{min-width:42px}
+@media(prefers-reduced-motion:reduce){#studioWorld .geo-flow,#studioWorld .geo-pulse{animation:none}}
+`;document.head.append(css);
+const stage=document.createElement('div');stage.className='geo-stage';old.replaceWith(stage);
+const canvas=make('svg',{viewBox:'0 0 1200 650',role:'img','aria-label':d.querySelector('h2').textContent});stage.append(canvas);
+const toolbar=document.createElement('div');toolbar.className='geo-toolbar';stage.after(toolbar);
+let zoom=1;for(const [label,delta] of [['−',-.25],['1:1',0],['+',.25]]){const x=document.createElement('button');x.type='button';x.textContent=label;x.onclick=()=>{zoom=delta?Math.max(1,Math.min(3,zoom+delta)):1;canvas.setAttribute('viewBox',[(1200-1200/zoom)/2,(650-650/zoom)/2,1200/zoom,650/zoom].join(' '))};toolbar.append(x)}
+const status=document.createElement('div');status.style.cssText='padding:20px;text-align:center;color:#ff8899';status.textContent='…';stage.append(status);
+let loaded=false,loading=false;
+async function load(){if(loaded||loading)return;loading=true;try{
+const [geo,topo,world]=await Promise.all([import('https://cdn.jsdelivr.net/npm/d3-geo@3/+esm'),import('https://cdn.jsdelivr.net/npm/topojson-client@3/+esm'),fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]);
+const features=topo.feature(world,world.objects.countries),projection=geo.geoNaturalEarth1().fitExtent([[25,25],[1175,625]],{type:'Sphere'}),path=geo.geoPath(projection);
+canvas.innerHTML='<defs><linearGradient id="geoLand" x2="0" y2="1"><stop stop-color="#6e192d"/><stop offset="1" stop-color="#210a16"/></linearGradient><filter id="geoHalo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="geoDots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="#ff6379" opacity=".65"/></pattern><clipPath id="geoClip"></clipPath></defs>';
+canvas.querySelector('#geoClip').append(make('path',{d:path(features)}));
+canvas.append(make('path',{d:path(geo.geoGraticule10()),fill:'none',stroke:'#602135','stroke-width':'.6',opacity:'.6'}));
+const land=make('g');canvas.append(land);for(const f of features.features){const p=make('path',{d:path(f),class:'geo-country'});const t=make('title');t.textContent=f.properties.name; p.append(t);land.append(p)}
+canvas.append(make('rect',{width:1200,height:650,fill:'url(#geoDots)','clip-path':'url(#geoClip)','pointer-events':'none'}));
+const cities=[[-74,40.7],[-118,34],[-46,-23],[18,52],[0,51],[28,-26],[55,25],[77,28],[139,35],[103,1],[151,-33],[37,55],[-99,19],[121,31]];
+const hub=projection(cities[3]);const arcs=make('g',{fill:'none','pointer-events':'none'});canvas.append(arcs);
+for(const c of cities){const [x,y]=projection(c);if(c!==cities[3]){const a='M'+hub.join(',')+' Q'+((hub[0]+x)/2)+','+(Math.min(hub[1],y)-Math.min(130,Math.abs(hub[0]-x)*.22))+' '+x+','+y;arcs.append(make('path',{d:a,stroke:'#f13a57','stroke-width':'1.1',opacity:'.5'}),make('path',{d:a,stroke:'#ffb2bf','stroke-width':'1.7',class:'geo-flow',filter:'url(#geoHalo)'}))}const ring=make('circle',{cx:x,cy:y,r:8,fill:'none',stroke:'#ff5675',class:'geo-pulse'});ring.style.animationDelay=(cities.indexOf(c)*.23)+'s';arcs.append(ring,make('circle',{cx:x,cy:y,r:3,fill:'#fff0f2',filter:'url(#geoHalo)'}))}
+status.remove();loaded=true;
+const icon=b.querySelector('svg');if(icon){const gp=geo.geoOrthographic().scale(17).translate([20,20]).rotate([0,-15]);const pp=geo.geoPath(gp);icon.replaceChildren(make('circle',{cx:20,cy:20,r:17,fill:'#190611',stroke:'#ff667b'}));const g=make('path',{fill:'#e54c66',stroke:'#ff9ca9','stroke-width':'.15'});icon.append(g);const grid=make('path',{fill:'none',stroke:'#ff7a91','stroke-width':'.25'});icon.append(grid);let last=0;function frame(t){if(t-last>80){last=t;gp.rotate([t*.018,-15]);g.setAttribute('d',pp(features));grid.setAttribute('d',pp(geo.geoGraticule10()))}requestAnimationFrame(frame)}if(matchMedia('(prefers-reduced-motion: reduce)').matches){g.setAttribute('d',pp(features));grid.setAttribute('d',pp(geo.geoGraticule10()))}else requestAnimationFrame(frame)}
+}catch(e){status.textContent='⚠ '+(document.documentElement.lang.startsWith('pl')?'Nie udało się wczytać mapy.':'Map could not be loaded.');}finally{loading=false}}
+b.addEventListener('click',load);load();
+})();
