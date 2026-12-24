@@ -168,24 +168,10 @@ try {
       if(token===generation)location.assign(target.href);
     }
   }
-  // Rotate featured games on every navigation, preserving all catalog cards.
   const featured=$('.features');
-  const original=featured?[...featured.querySelectorAll('article')].map(a=>a.cloneNode(true)):[];
-  const pool=[...new Map([...original,...$('.collection article[data-kind="games"][data-available="true"]')].filter(a=>a.dataset.available==='true'&&a.querySelector('.play')).map(a=>[a.dataset.catalogId,a])).values()];
-  function rotateFeatured(){
-    if(!featured||pool.length<3)return;
-    const key='studio-featured-v2:'+location.pathname.split('/').slice(0,-1).join('/');
-    let previous=[];try{previous=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
-    const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
-    const fresh=shuffled.filter(a=>!previous.includes(a.dataset.catalogId));
-    const selected=[...fresh,...shuffled.filter(a=>previous.includes(a.dataset.catalogId))].slice(0,3);
-    try{localStorage.setItem(key,JSON.stringify(selected.map(a=>a.dataset.catalogId)))}catch(e){}
-    featured.replaceChildren(...selected.map((a,i)=>{const tile=a.cloneNode(true);tile.hidden=false;const desc=tile.querySelector('p[id]');const link=tile.querySelector('.open');if(desc&&link){desc.id='studio-feature-desc-'+i;link.setAttribute('aria-describedby',desc.id)}const img=tile.querySelector('img');if(img){img.removeAttribute('loading');img.setAttribute('fetchpriority','high')}return tile}));
-  }
-  rotateFeatured();
   if(featured)featured.addEventListener('click',e=>{const a=e.target.closest('.open');if(!a||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return;e.preventDefault();open(a.closest('article'))});
-  window.addEventListener('pageshow',e=>{if(e.persisted)rotateFeatured()});
-  for(const a of $('.open').filter(a=>!a.closest('.features'))) a.addEventListener('click',e=>{
+
+  for(const a of Array.from(document.querySelectorAll('.open')).filter(a=>!a.closest('.features'))) a.addEventListener('click',e=>{
     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return;
     e.preventDefault();open(a.closest('article'));
   });
@@ -321,3 +307,23 @@ b.addEventListener('click',load);load();
 })();
 
 } catch (error) { console.error('Studio feature initialization', error); }
+
+;(()=>{
+  // Rotate featured games on every navigation, preserving all catalog cards.
+  const featured=document.querySelector('.features');
+  const original=featured?[...featured.querySelectorAll('article')].map(a=>a.cloneNode(true)):[];
+  const pool=[...new Map([...original,...document.querySelectorAll('.collection article[data-kind="games"][data-available="true"]')].filter(a=>a.dataset.available==='true'&&a.querySelector('.play')).map(a=>[a.dataset.catalogId,a])).values()];
+  function rotateFeatured(){
+    if(!featured||pool.length<3)return;
+    const key='studio-featured-v2:'+location.pathname.split('/').slice(0,-1).join('/');
+    let previous=original.map(a=>a.dataset.catalogId);try{previous=JSON.parse(localStorage.getItem(key)||JSON.stringify(previous))}catch(e){}
+    const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+    const fresh=shuffled.filter(a=>!previous.includes(a.dataset.catalogId));
+    const selected=[...fresh,...shuffled.filter(a=>previous.includes(a.dataset.catalogId))].slice(0,3);
+    try{localStorage.setItem(key,JSON.stringify(selected.map(a=>a.dataset.catalogId)))}catch(e){}
+    featured.replaceChildren(...selected.map((a,i)=>{const tile=a.cloneNode(true);tile.hidden=false;const desc=tile.querySelector('p[id]');const link=tile.querySelector('.open');if(desc&&link){desc.id='studio-feature-desc-'+i;link.setAttribute('aria-describedby',desc.id)}const img=tile.querySelector('img');if(img){img.removeAttribute('loading');img.setAttribute('fetchpriority','high')}return tile}));
+  }
+  rotateFeatured();
+
+window.addEventListener('pageshow',e=>{if(e.persisted)rotateFeatured()});
+})();
