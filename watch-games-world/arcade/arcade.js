@@ -167,7 +167,24 @@
       if(token===generation)location.assign(target.href);
     }
   }
-  for(const a of $$('.open')) a.addEventListener('click',e=>{
+  // Rotate featured games on every navigation, preserving all catalog cards.
+  const featured=$('.features');
+  const original=featured?[...featured.querySelectorAll('article')].map(a=>a.cloneNode(true)):[];
+  const pool=[...new Map([...original,...$('.collection article[data-kind="games"][data-available="true"]')].filter(a=>a.dataset.available==='true'&&a.querySelector('.play')).map(a=>[a.dataset.catalogId,a])).values()];
+  function rotateFeatured(){
+    if(!featured||pool.length<3)return;
+    const key='studio-featured-v2:'+location.pathname.split('/').slice(0,-1).join('/');
+    let previous=[];try{previous=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+    const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+    const fresh=shuffled.filter(a=>!previous.includes(a.dataset.catalogId));
+    const selected=[...fresh,...shuffled.filter(a=>previous.includes(a.dataset.catalogId))].slice(0,3);
+    try{localStorage.setItem(key,JSON.stringify(selected.map(a=>a.dataset.catalogId)))}catch(e){}
+    featured.replaceChildren(...selected.map((a,i)=>{const tile=a.cloneNode(true);tile.hidden=false;const desc=tile.querySelector('p[id]');const link=tile.querySelector('.open');if(desc&&link){desc.id='studio-feature-desc-'+i;link.setAttribute('aria-describedby',desc.id)}const img=tile.querySelector('img');if(img){img.removeAttribute('loading');img.setAttribute('fetchpriority','high')}return tile}));
+  }
+  rotateFeatured();
+  if(featured)featured.addEventListener('click',e=>{const a=e.target.closest('.open');if(!a||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return;e.preventDefault();open(a.closest('article'))});
+  window.addEventListener('pageshow',e=>{if(e.persisted)rotateFeatured()});
+  for(const a of $('.open').filter(a=>!a.closest('.features'))) a.addEventListener('click',e=>{
     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return;
     e.preventDefault();open(a.closest('article'));
   });
@@ -232,11 +249,11 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.append(css);
 const b=document.createElement('button');b.id='studioGlobe';b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="17"/><ellipse class="meridian" cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="8"/><path d="M3 20h34M20 3v34M7 10h26M7 30h26"/></svg>';
 const cell=document.createElement('div');cell.className='site-stat studio-globe-cell';cell.append(b);(share.closest('.studio-share-cell')||share).after(cell);
-const d=document.createElement('dialog');d.id='studioWorld';const h=document.createElement('h2');h.textContent=title;d.append(h);
+const d=document.createElement('dialog');d.id='studioWorld';const h=document.createElement('h2');h.textContent=title;d.setAttribute('aria-label',title);
 const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1000 500');svg.setAttribute('aria-hidden','true');
 svg.innerHTML='<defs><pattern id="worldGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#351017" stroke-width=".6"/></pattern><filter id="worldGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="1000" height="500" fill="url(#worldGrid)"/><g fill="#4a1018" stroke="#ed3949" stroke-width="1.5" stroke-linejoin="round"><path d="M55 93L110 52 178 59 210 42 280 72 309 110 275 133 250 177 218 185 210 220 184 207 164 174 125 165 99 128 65 124Z"/><path d="M210 219L249 224 279 249 322 270 315 309 287 350 267 399 244 438 226 411 231 364 211 328 199 279Z"/><path d="M300 42L354 23 388 45 365 86 326 95Z"/><path d="M450 116L472 88 505 91 520 59 549 75 564 112 543 142 515 153 485 142 463 154Z"/><path d="M456 166L502 151 549 174 570 222 548 258 530 308 502 350 477 322 467 267 439 225Z"/><path d="M550 102L588 65 649 61 696 39 761 63 818 58 883 91 923 118 899 145 854 150 827 184 797 184 777 226 750 213 727 180 698 187 674 235 648 217 630 179 593 166 564 140Z"/><path d="M748 235L773 251 802 245 829 268 866 271 855 284 805 282 769 270Z"/><path d="M800 335L834 307 887 317 919 353 900 385 854 393 812 374Z"/><path d="M944 385L955 369 963 392 950 414Z"/><path d="M566 303L576 284 583 308 569 332Z"/></g><g fill="none" stroke="#ff3448" stroke-width="1.4" opacity=".8" filter="url(#worldGlow)"><path class="arc" d="M510 130Q330 15 170 130M510 130Q400 120 270 300M510 130Q570 70 730 155M510 130Q760 100 860 350M510 130Q470 190 500 250M730 155Q870 110 860 350"/></g>';
 for(const [x,y] of [[170,130],[270,300],[510,130],[730,155],[860,350],[500,250],[820,165],[120,115]]){const g=document.createElementNS(ns,'g');g.innerHTML='<circle class="signal" cx="'+x+'" cy="'+y+'" r="9" fill="none" stroke="#ff4455" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#ffb5b5" filter="url(#worldGlow)"/>';svg.append(g)}
-d.append(svg);const p=document.createElement('p');p.textContent=note;d.append(p);const c=document.createElement('button');c.textContent=close;c.onclick=()=>d.close();d.append(c);document.body.append(d);b.onclick=()=>d.showModal();
+d.append(svg);const c=document.createElement('button');c.textContent=close;c.onclick=()=>d.close();d.append(c);document.body.append(d);b.onclick=()=>d.showModal();
 })();
 
 /* High fidelity geographic hologram */
@@ -260,8 +277,6 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.append(css);
 const stage=document.createElement('div');stage.className='geo-stage';old.replaceWith(stage);
 const canvas=make('svg',{viewBox:'0 0 1200 650',role:'img','aria-label':d.querySelector('h2').textContent});stage.append(canvas);
-const toolbar=document.createElement('div');toolbar.className='geo-toolbar';stage.after(toolbar);
-let zoom=1;for(const [label,delta] of [['−',-.25],['1:1',0],['+',.25]]){const x=document.createElement('button');x.type='button';x.textContent=label;x.onclick=()=>{zoom=delta?Math.max(1,Math.min(3,zoom+delta)):1;canvas.setAttribute('viewBox',[(1200-1200/zoom)/2,(650-650/zoom)/2,1200/zoom,650/zoom].join(' '))};toolbar.append(x)}
 const status=document.createElement('div');status.style.cssText='padding:20px;text-align:center;color:#ff8899';status.textContent='…';stage.append(status);
 let loaded=false,loading=false;
 async function load(){if(loaded||loading)return;loading=true;try{
