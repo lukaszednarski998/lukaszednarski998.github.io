@@ -1,3 +1,4 @@
+try {
 (() => {
   'use strict';
   const $ = sel => document.querySelector(sel);
@@ -191,6 +192,10 @@
 })();
 
 /* Studio share control */
+
+} catch (error) { console.error('Studio feature initialization', error); }
+
+try {
 (() => {
  const heart=document.getElementById('heartButton'); if(!heart||document.getElementById('studioShare'))return;
  const words={en:['Share','Copy link','More apps','Copied','Close'],pl:['Udostępnij','Kopiuj link','Więcej aplikacji','Skopiowano','Zamknij'],de:['Teilen','Link kopieren','Weitere Apps','Kopiert','Schließen'],fr:['Partager','Copier le lien','Autres applications','Copié','Fermer'],es:['Compartir','Copiar enlace','Más aplicaciones','Copiado','Cerrar'],it:['Condividi','Copia link','Altre app','Copiato','Chiudi'],pt:['Compartilhar','Copiar link','Mais aplicativos','Copiado','Fechar'],ja:['共有','リンクをコピー','その他のアプリ','コピーしました','閉じる'],ko:['공유','링크 복사','다른 앱','복사됨','닫기'],zh:['分享','复制链接','更多应用','已复制','关闭'],tr:['Paylaş','Bağlantıyı kopyala','Diğer uygulamalar','Kopyalandı','Kapat'],id:['Bagikan','Salin tautan','Aplikasi lainnya','Disalin','Tutup'],ru:['Поделиться','Копировать ссылку','Другие приложения','Скопировано','Закрыть'],uk:['Поділитися','Копіювати посилання','Інші додатки','Скопійовано','Закрити']};
@@ -228,6 +233,10 @@
 })();
 
 /* Decorative holographic world */
+
+} catch (error) { console.error('Studio feature initialization', error); }
+
+try {
 (()=>{
 const share=document.getElementById('studioShare');if(!share||document.getElementById('studioGlobe'))return;
 const lang=(document.documentElement.lang||'en').split('-')[0];
@@ -257,6 +266,10 @@ d.append(svg);const c=document.createElement('button');c.textContent=close;c.onc
 })();
 
 /* High fidelity geographic hologram */
+
+} catch (error) { console.error('Studio feature initialization', error); }
+
+try {
 (()=>{
 const b=document.getElementById('studioGlobe'),d=document.getElementById('studioWorld');if(!b||!d)return;
 const old=d.querySelector('svg');if(!old)return;
@@ -306,3 +319,5 @@ const icon=b.querySelector('svg');if(icon){const gp=geo.geoOrthographic().scale(
 }catch(e){status.textContent='⚠ '+(document.documentElement.lang.startsWith('pl')?'Nie udało się wczytać mapy.':'Map could not be loaded.');}finally{loading=false}}
 b.addEventListener('click',load);load();
 })();
+
+} catch (error) { console.error('Studio feature initialization', error); }
