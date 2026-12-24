@@ -341,7 +341,7 @@ function initClock(){
  @media(max-width:480px){#studioClock{padding-inline:4px}#studioClock time{font-size:11px}#studioClock .clock-date{font-size:9px}#siteStats:has(#studioClock){column-gap:2px!important}#siteStats .studio-globe-cell,#siteStats .studio-share-cell{padding-inline:3px}}
  @media(prefers-reduced-motion:reduce){#studioClock .clock-colon{animation:none}}
  `;document.head.append(style);
- const cell=document.createElement('div');cell.id='studioClock';cell.className='site-stat';
+ const cell=document.createElement('div');cell.id='studioClock';cell.className='studio-clock-only';
  const time=document.createElement('time'),date=document.createElement('span');date.className='clock-date';cell.append(time,date);stats.append(cell);
  const locale=document.documentElement.lang||navigator.language;
  let tf,df;try{tf=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});df=new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){tf=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});df=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})}
@@ -353,3 +353,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 ;(()=>{const s=document.createElement('style');s.textContent='#siteStats > #studioClock{clip-path:none!important;transform:none!important;justify-self:end!important;padding-inline:10px!important;white-space:nowrap!important}#studioClock:before,#studioClock:after{display:none!important}';document.head.append(s)})();
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+#siteStats:has(#studioClock){position:relative!important;box-sizing:border-box;padding-right:112px!important}
+#siteStats > #studioClock{position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;width:108px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:0 8px!important;border:0!important;line-height:1!important}
+#siteStats > #studioClock:before{display:block!important;content:'';position:absolute;left:0;top:15%;height:70%;width:2px;background:#c91019;transform:skew(-18deg)}
+#studioClock time,#studioClock .clock-date{display:block!important;text-align:center!important;white-space:nowrap!important;line-height:1.2!important;letter-spacing:0!important}
+#studioClock time{font-size:18px!important}#studioClock .clock-date{font-size:11px!important}
+@media(max-width:600px){#siteStats:has(#studioClock){padding-right:76px!important;padding-left:0!important}#siteStats > #studioClock{width:74px!important;padding:0 3px!important}#studioClock time{font-size:12px!important}#studioClock .clock-date{font-size:9px!important}}
+`;document.head.append(s)})();
