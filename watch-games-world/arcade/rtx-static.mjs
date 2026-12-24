@@ -15,8 +15,8 @@ for(const slot of document.querySelectorAll('[data-rtx-model]')){
  const model=g.scene;scene.add(model);
  const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
  model.position.sub(center);const radius=size.length()/2;
- camera.position.set(radius*.65,radius*.35,radius*3.9);camera.lookAt(0,0,0);
- const draw=()=>{const w=slot.clientWidth,h=slot.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.render(scene,camera);};
+ camera.position.set(0,radius*.12,radius*2.7);camera.lookAt(0,0,0);
+ const draw=()=>{const w=slot.clientWidth,h=slot.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.position.z=Math.max(size.y,size.x/camera.aspect)*1.95;camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.render(scene,camera);};
  new ResizeObserver(draw).observe(slot);draw();
  },undefined,()=>slot.hidden=true);
  }catch(e){slot.hidden=true;}
