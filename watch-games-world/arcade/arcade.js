@@ -327,3 +327,26 @@ b.addEventListener('click',load);load();
 
 window.addEventListener('pageshow',e=>{if(e.persisted)rotateFeatured()});
 })();
+
+;(()=>{
+function initClock(){
+ const stats=document.getElementById('siteStats');if(!stats||document.getElementById('studioClock'))return;
+ const style=document.createElement('style');style.textContent=`
+ #siteStats:has(#studioClock){grid-template-columns:repeat(3,minmax(0,1fr)) auto auto auto!important}
+ #studioClock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;white-space:nowrap;border-left:1px solid #783238;padding:0 clamp(5px,1.3vw,20px);min-width:0;line-height:1.15}
+ #studioClock time{color:#ff5555;font-size:clamp(12px,1.6vw,23px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 9px #f445}
+ #studioClock .clock-date{font-size:clamp(9px,1vw,12px);color:inherit;opacity:.8;font-variant-numeric:tabular-nums}
+ #studioClock .clock-colon{animation:studioClockBlink 1s steps(1,end) infinite}
+ @keyframes studioClockBlink{50%{opacity:.35}}
+ @media(max-width:480px){#studioClock{padding-inline:4px}#studioClock time{font-size:11px}#studioClock .clock-date{font-size:9px}#siteStats:has(#studioClock){column-gap:2px!important}#siteStats .studio-globe-cell,#siteStats .studio-share-cell{padding-inline:3px}}
+ @media(prefers-reduced-motion:reduce){#studioClock .clock-colon{animation:none}}
+ `;document.head.append(style);
+ const cell=document.createElement('div');cell.id='studioClock';cell.className='site-stat';
+ const time=document.createElement('time'),date=document.createElement('span');date.className='clock-date';cell.append(time,date);stats.append(cell);
+ const locale=document.documentElement.lang||navigator.language;
+ let tf,df;try{tf=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});df=new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){tf=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});df=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})}
+ function tick(){const n=new Date();time.dateTime=n.toISOString();time.replaceChildren(...tf.formatToParts(n).map(p=>{const el=document.createElement('span');el.textContent=p.value;if(p.type==='literal'&&p.value.includes(':'))el.className='clock-colon';return el}));date.textContent=df.format(n)}
+ tick();setInterval(tick,1000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initClock,{once:true});else initClock();
+})();
