@@ -391,7 +391,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 async function upgrade(){
 const host=document.getElementById('studioDevices');if(!host)return;
 const css=document.createElement('style');css.textContent=`
-#siteStats:has(#studioClock){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:0!important}
+
 #siteStats #studioClock{flex:0 0 auto!important;margin-left:auto!important;padding:5px 12px!important;min-width:0!important;width:auto!important;box-sizing:border-box!important;transform:none!important;overflow:visible!important}
 #siteStats #studioClock:before,#siteStats #studioClock:after{display:none!important}
 #studioClock time,#studioClock .clock-date{font-variant-numeric:tabular-nums;white-space:nowrap!important;line-height:1.35!important}
@@ -428,7 +428,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 ;(()=>{
 const style=document.createElement('style');style.textContent=`
-#siteStats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto max-content!important;align-items:center!important;overflow:visible!important}
+
 #siteStats > #studioClock{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-end!important;justify-self:end!important;min-width:0!important;width:auto!important;padding:5px 16px!important;margin:0!important;border:0!important;border-left:1px solid #783238!important;clip-path:none!important;transform:none!important;overflow:visible!important}
 #siteStats > #studioClock *{transform:none!important;white-space:nowrap!important;letter-spacing:0!important}
 #studioClock time{font-size:clamp(12px,1.4vw,20px)!important}
@@ -436,8 +436,10 @@ const style=document.createElement('style');style.textContent=`
 .studio-hero-left{align-self:stretch;justify-content:center;min-width:0;overflow:visible!important}
 #studioDevices{width:100%;margin-left:-5%;height:clamp(150px,19vw,300px)!important;overflow:visible!important;contain:layout}
 #studioDevices canvas{position:relative;display:block;max-width:100%;max-height:100%}
-@media(max-width:600px){#siteStats{grid-template-columns:repeat(3,minmax(0,1fr)) auto auto!important}#siteStats > #studioClock{grid-column:1/-1;border-left:0!important;border-top:1px solid #783238!important;padding:4px 8px!important}#studioDevices{height:clamp(100px,32vw,180px)!important;margin-left:-3%}}
+@media(max-width:600px){#studioDevices{height:clamp(100px,32vw,180px)!important;margin-left:-3%}}
 `;document.head.append(style);
 function fix(){const c=document.getElementById('studioClock');if(c){c.classList.remove('site-stat');c.style.setProperty('clip-path','none','important')}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix,{once:true});else fix();
 })();
+
+;(()=>{const s=document.createElement('style');s.textContent='#siteStats:has(#studioClock){grid-template-columns:repeat(3,minmax(0,1fr)) auto auto max-content!important}#studioClock{padding-inline:10px!important;justify-self:end!important}';document.head.append(s)})();
