@@ -209,3 +209,32 @@
  button.onclick=()=>openShare(location.href,document.title);
  const detail=document.getElementById('detail'),target=document.getElementById('more');if(detail&&target){const b=document.createElement('button');b.type='button';b.textContent='↗ '+share;b.onclick=()=>openShare(target.href,document.getElementById('title').textContent);target.after(b)}
 })();
+
+/* Decorative holographic world */
+(()=>{
+const share=document.getElementById('studioShare');if(!share||document.getElementById('studioGlobe'))return;
+const lang=(document.documentElement.lang||'en').split('-')[0];
+const labels={en:['World map','Decorative visualization','Close'],pl:['Mapa świata','Wizualizacja dekoracyjna','Zamknij'],de:['Weltkarte','Dekorative Visualisierung','Schließen'],fr:['Carte du monde','Visualisation décorative','Fermer'],es:['Mapa mundial','Visualización decorativa','Cerrar'],it:['Mappa del mondo','Visualizzazione decorativa','Chiudi'],pt:['Mapa mundial','Visualização decorativa','Fechar'],ja:['世界地図','装飾用ビジュアル','閉じる'],ko:['세계 지도','장식용 시각화','닫기'],zh:['世界地图','装饰性可视化','关闭'],tr:['Dünya haritası','Dekoratif görselleştirme','Kapat'],id:['Peta dunia','Visualisasi dekoratif','Tutup'],ru:['Карта мира','Декоративная визуализация','Закрыть'],uk:['Карта світу','Декоративна візуалізація','Закрити']};
+const [title,note,close]=labels[lang]||labels.en;
+const css=document.createElement('style');css.textContent=`
+#siteStats:has(.studio-globe-cell){grid-template-columns:repeat(3,minmax(0,1fr)) auto auto}
+#siteStats .studio-globe-cell{display:flex;justify-content:center;align-items:center;padding-inline:clamp(7px,2vw,40px)}
+#studioGlobe{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid #e44;border-radius:10px;background:#120406;color:#ff5050;cursor:pointer;box-shadow:0 0 9px #b11}
+#studioGlobe svg{width:30px;height:30px;filter:drop-shadow(0 0 3px #f33)}
+#studioGlobe .meridian{transform-origin:20px 20px;animation:globeSpin 2.8s linear infinite}
+@keyframes globeSpin{0%{transform:scaleX(1)}50%{transform:scaleX(.05)}100%{transform:scaleX(1)}}
+#studioWorld{position:fixed;inset:0;margin:auto;width:min(94vw,1000px);max-height:90vh;overflow:auto;box-sizing:border-box;background:#090507;color:white;border:1px solid #d22;border-radius:16px;padding:clamp(12px,3vw,30px);box-shadow:0 0 40px #a11}
+#studioWorld::backdrop{background:#000c}#studioWorld h2{color:#ff6666;margin:0 0 10px}#studioWorld svg{display:block;width:100%;height:auto;background:#100609;border:1px solid #652026;border-radius:8px}#studioWorld button{color:white;background:#391217;border:1px solid #b33;border-radius:8px;padding:10px 20px;cursor:pointer}
+#studioWorld .signal{transform-box:fill-box;transform-origin:center;animation:worldSignal 2s infinite}#studioWorld .arc{stroke-dasharray:8 12;animation:worldFlow 4s linear infinite}
+@keyframes worldSignal{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(2.4)}}@keyframes worldFlow{to{stroke-dashoffset:-80}}
+@media(max-width:420px){#studioGlobe{width:28px;height:28px}#studioGlobe svg{width:24px;height:24px}#siteStats .studio-globe-cell,#siteStats .studio-share-cell{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){#studioGlobe .meridian,#studioWorld .signal,#studioWorld .arc{animation:none}}
+`;document.head.append(css);
+const b=document.createElement('button');b.id='studioGlobe';b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="17"/><ellipse class="meridian" cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="8"/><path d="M3 20h34M20 3v34M7 10h26M7 30h26"/></svg>';
+const cell=document.createElement('div');cell.className='site-stat studio-globe-cell';cell.append(b);(share.closest('.studio-share-cell')||share).after(cell);
+const d=document.createElement('dialog');d.id='studioWorld';const h=document.createElement('h2');h.textContent=title;d.append(h);
+const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1000 500');svg.setAttribute('aria-hidden','true');
+svg.innerHTML='<defs><pattern id="worldGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#351017" stroke-width=".6"/></pattern><filter id="worldGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="1000" height="500" fill="url(#worldGrid)"/><g fill="#4a1018" stroke="#ed3949" stroke-width="1.5" stroke-linejoin="round"><path d="M55 93L110 52 178 59 210 42 280 72 309 110 275 133 250 177 218 185 210 220 184 207 164 174 125 165 99 128 65 124Z"/><path d="M210 219L249 224 279 249 322 270 315 309 287 350 267 399 244 438 226 411 231 364 211 328 199 279Z"/><path d="M300 42L354 23 388 45 365 86 326 95Z"/><path d="M450 116L472 88 505 91 520 59 549 75 564 112 543 142 515 153 485 142 463 154Z"/><path d="M456 166L502 151 549 174 570 222 548 258 530 308 502 350 477 322 467 267 439 225Z"/><path d="M550 102L588 65 649 61 696 39 761 63 818 58 883 91 923 118 899 145 854 150 827 184 797 184 777 226 750 213 727 180 698 187 674 235 648 217 630 179 593 166 564 140Z"/><path d="M748 235L773 251 802 245 829 268 866 271 855 284 805 282 769 270Z"/><path d="M800 335L834 307 887 317 919 353 900 385 854 393 812 374Z"/><path d="M944 385L955 369 963 392 950 414Z"/><path d="M566 303L576 284 583 308 569 332Z"/></g><g fill="none" stroke="#ff3448" stroke-width="1.4" opacity=".8" filter="url(#worldGlow)"><path class="arc" d="M510 130Q330 15 170 130M510 130Q400 120 270 300M510 130Q570 70 730 155M510 130Q760 100 860 350M510 130Q470 190 500 250M730 155Q870 110 860 350"/></g>';
+for(const [x,y] of [[170,130],[270,300],[510,130],[730,155],[860,350],[500,250],[820,165],[120,115]]){const g=document.createElementNS(ns,'g');g.innerHTML='<circle class="signal" cx="'+x+'" cy="'+y+'" r="9" fill="none" stroke="#ff4455" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#ffb5b5" filter="url(#worldGlow)"/>';svg.append(g)}
+d.append(svg);const p=document.createElement('p');p.textContent=note;d.append(p);const c=document.createElement('button');c.textContent=close;c.onclick=()=>d.close();d.append(c);document.body.append(d);b.onclick=()=>d.showModal();
+})();
