@@ -322,7 +322,7 @@ for(const slot of document.querySelectorAll('[data-rtx-model]')){
  }
  for(const game of games){
    const device=document.createElement('article');device.className='premium-device';
-   device.innerHTML='<div class="premium-assembly"><div class="premium-case '+game.shape+' '+game.metal+'"><span class="premium-lug top"></span><span class="premium-lug bottom"></span><span class="premium-crown"></span><span class="premium-key"></span><span class="premium-ring"></span><div class="premium-screen"></div></div></div><div class="premium-game-name">'+game.name+' <span>'+game.accent+'</span></div><div class="premium-material">'+game.material+'</div>';
+   device.innerHTML='<div class="premium-assembly"><div class="premium-case '+game.shape+' '+game.metal+'"><span class="premium-lug top"></span><span class="premium-lug bottom"></span><span class="premium-crown"></span><span class="premium-key"></span><span class="premium-ring"></span><div class="premium-screen"></div></div></div><div class="premium-game-name">'+game.name+' <span>'+game.accent+'</span></div>';
    const screen=device.querySelector('.premium-screen'),poster=new Image();poster.src=game.poster;poster.alt='';poster.className='premium-poster';
    const video=document.createElement('video');video.muted=true;video.defaultMuted=true;video.volume=0;
    video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.playsInline=true;video.preload='none';video.poster=game.poster;video.loop=true;video.setAttribute('aria-label',game.title);video.style.opacity='0';
