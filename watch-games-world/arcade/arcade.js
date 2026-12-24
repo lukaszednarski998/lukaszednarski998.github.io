@@ -350,3 +350,39 @@ function initClock(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initClock,{once:true});else initClock();
 })();
+
+;(()=>{
+function initDevices(){
+ const hero=document.querySelector('.hero'),heading=hero?.querySelector('h1');if(!heading||document.getElementById('studioDevices'))return;
+ const css=document.createElement('style');css.textContent=`
+ #siteStats:has(#studioClock){grid-template-columns:repeat(3,minmax(0,1fr)) auto auto max-content!important}
+ #siteStats #studioClock{justify-self:end;box-sizing:border-box;width:max-content;min-width:100px;padding:4px 12px!important;overflow:visible;transform:none!important;align-items:flex-end}
+ #studioClock time,#studioClock .clock-date{display:block;white-space:nowrap;line-height:1.25;transform:none!important}
+ .studio-hero-left{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
+ .studio-hero-left h1{margin-bottom:0}
+ #studioDevices{position:relative;display:flex;align-items:center;justify-content:center;gap:12%;height:clamp(100px,13vw,230px);perspective:700px;isolation:isolate;overflow:hidden;text-decoration:none}
+ #studioDevices:before{content:'';position:absolute;inset:10% 0 0;background:radial-gradient(ellipse at 50% 85%,#ff15372c,transparent 65%);z-index:-1}
+ .sd-platform{position:absolute;bottom:5%;left:5%;width:90%;height:23%;border:1px solid #f34;border-radius:50%;box-shadow:0 0 12px #f34,inset 0 0 16px #f344;transform:rotateX(35deg);background:repeating-radial-gradient(ellipse,transparent 0 7px,#f343 8px 9px)}
+ .sd-device{position:relative;display:grid;place-items:center;transform-style:preserve-3d;animation:sdFloat 7s ease-in-out infinite;filter:drop-shadow(0 0 8px #f34a)}
+ .sd-watch{width:32%;aspect-ratio:1;border:3px solid #9a6b70;border-radius:50%;background:linear-gradient(130deg,#a8a0a1,#15151a 35%,#5a3037);box-shadow:3px 4px 0 #411820,5px 5px 0 #1a1015}
+ .sd-watch:before,.sd-watch:after{content:'';position:absolute;width:52%;height:65%;left:24%;background:repeating-linear-gradient(0deg,#25232a 0 5px,#3c3037 6px 7px);border:1px solid #8a414d;border-radius:6px;z-index:-1;transform:translateZ(-5px)}
+ .sd-watch:before{bottom:83%}.sd-watch:after{top:83%}
+ .sd-phone{width:29%;aspect-ratio: .51;border:3px solid #98757b;border-radius:12%;background:#151015;box-shadow:4px 3px 0 #5e2934,6px 5px 0 #211016;animation-delay:-2s}
+ .sd-screen{position:absolute;inset:5%;overflow:hidden;background:#100509;border:1px solid #ff465d;border-radius:inherit}
+ .sd-screen img{width:100%;height:100%;object-fit:cover;display:block}
+ .sd-screen:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#ff496944 50%,transparent 55%);background-size:100% 200%;animation:sdScan 3s linear infinite;pointer-events:none}
+ @keyframes sdFloat{0%,100%{transform:translateY(-5%) rotateY(-24deg) rotateZ(-5deg)}50%{transform:translateY(3%) rotateY(24deg) rotateZ(5deg)}}
+ @keyframes sdScan{to{background-position:0 200%}}
+ @media(max-width:600px){#siteStats #studioClock{min-width:72px;padding:3px 5px!important}#studioClock time{font-size:11px!important}#studioClock .clock-date{font-size:8px!important}.studio-hero-left{gap:4px}#studioDevices{height:clamp(80px,25vw,145px)}.studio-hero-left h1{margin-top:0!important}}
+ @media(prefers-reduced-motion:reduce){.sd-device,.sd-screen:after{animation:none}}
+ `;document.head.append(css);
+ const left=document.createElement('div');left.className='studio-hero-left';heading.before(left);left.append(heading);
+ const a=document.createElement('a');a.id='studioDevices';a.innerHTML='<span class="sd-platform"></span><span class="sd-device sd-watch"><span class="sd-screen"><img alt=""></span></span><span class="sd-device sd-phone"><span class="sd-screen"><img alt=""></span></span>';left.append(a);
+ const pool=Array.from(document.querySelectorAll('article[data-kind="games"][data-available="true"]')).filter(x=>x.querySelector('.open img')&&x.dataset.platforms?.includes('watch')&&x.dataset.platforms?.includes('phone'));
+ if(!pool.length){a.remove();return}
+ let i=Math.floor(Math.random()*pool.length);
+ function change(){const tile=pool[i++%pool.length],link=tile.querySelector('.open'),img=link.querySelector('img');a.href=link.href;a.setAttribute('aria-label',tile.dataset.title||link.textContent.trim());for(const screen of a.querySelectorAll('img'))screen.src=img.currentSrc||img.src}
+ change();setInterval(change,8000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initDevices,{once:true});else initDevices();
+})();
