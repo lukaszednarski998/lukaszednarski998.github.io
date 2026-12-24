@@ -288,11 +288,11 @@ const css=document.createElement('style');css.textContent=`
 #studioWorld .geo-toolbar button{min-width:42px}
 @media(prefers-reduced-motion:reduce){#studioWorld .geo-flow,#studioWorld .geo-pulse{animation:none}}
 `;document.head.append(css);
-const stage=document.createElement('div');stage.className='geo-stage';old.replaceWith(stage);
-const canvas=make('svg',{viewBox:'0 0 1200 650',role:'img','aria-label':d.querySelector('h2').textContent});stage.append(canvas);
+const stage=document.createElement('div');stage.className='geo-stage';old.after(stage);
+const canvas=make('svg',{viewBox:'0 0 1200 650',role:'img','aria-label':d.getAttribute('aria-label')||'World map'});stage.append(canvas);
 const status=document.createElement('div');status.style.cssText='padding:20px;text-align:center;color:#ff8899';status.textContent='…';stage.append(status);
 let loaded=false,loading=false;
-async function load(){if(loaded||loading)return;loading=true;try{
+async function load(){if(loaded||loading)return;loading=true;stage.hidden=false;try{
 const [geo,topo,world]=await Promise.all([import('https://cdn.jsdelivr.net/npm/d3-geo@3/+esm'),import('https://cdn.jsdelivr.net/npm/topojson-client@3/+esm'),fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]);
 const features=topo.feature(world,world.objects.countries),projection=geo.geoNaturalEarth1().fitExtent([[25,25],[1175,625]],{type:'Sphere'}),path=geo.geoPath(projection);
 canvas.innerHTML='<defs><linearGradient id="geoLand" x2="0" y2="1"><stop stop-color="#6e192d"/><stop offset="1" stop-color="#210a16"/></linearGradient><filter id="geoHalo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="geoDots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="#ff6379" opacity=".65"/></pattern><clipPath id="geoClip"></clipPath></defs>';
@@ -314,9 +314,9 @@ const groups=Array.from({length:20},()=>[]),used=new Set();
 for(let i=0;i<nodes.length;i++){for(let j=0;j<8;j++){let k=Math.floor(rand()*nodes.length),tries=0;while((k===i||used.has([i,k].sort((a,b)=>a-b).join(':')))&&tries++<100)k=Math.floor(rand()*nodes.length);if(k===i)continue;used.add([i,k].sort((a,b)=>a-b).join(':'));const a=nodes[i].point,b=nodes[k].point,dx=Math.abs(a[0]-b[0]);const lift=8+Math.min(150,dx*(.08+rand()*.16));groups[(i+j)%20].push('M'+a.join(',')+' Q'+((a[0]+b[0])/2)+','+(Math.min(a[1],b[1])-lift)+' '+b.join(','))}}
 groups.forEach((g,i)=>{const p=make('path',{d:g.join(' '),stroke:i%4===0?'#ff9aaa':'#ff3153','stroke-width':i%4===0?'.9':'.55',opacity:i%4===0?'.4':'.22',class:'geo-flow'});p.style.animationDuration=(3+i%7)+'s';p.style.animationDelay=(-i*.43)+'s';network.append(p)});
 const dots=make('g');canvas.append(dots);nodes.forEach((n,i)=>{const [x,y]=n.point;const g=make('g');const title=make('title');title.textContent=n.name;g.append(title);const ring=make('circle',{cx:x,cy:y,r:4,fill:'none',stroke:'#ff5675',class:'geo-pulse'});ring.style.animationDelay=(-i*.17)+'s';g.append(ring,make('circle',{cx:x,cy:y,r:2.5,fill:'#fff0f2',stroke:'#ff3153','stroke-width':'.7',filter:'url(#geoHalo)'}));dots.append(g)});
-status.remove();loaded=true;
+status.remove();old.remove();loaded=true;
 const icon=b.querySelector('svg');if(icon){const gp=geo.geoOrthographic().scale(17).translate([20,20]).rotate([0,-15]);const pp=geo.geoPath(gp);icon.replaceChildren(make('circle',{cx:20,cy:20,r:17,fill:'#190611',stroke:'#ff667b'}));const g=make('path',{fill:'#e54c66',stroke:'#ff9ca9','stroke-width':'.15'});icon.append(g);const grid=make('path',{fill:'none',stroke:'#ff7a91','stroke-width':'.25'});icon.append(grid);let last=0;function frame(t){if(t-last>80){last=t;gp.rotate([t*.018,-15]);g.setAttribute('d',pp(features));grid.setAttribute('d',pp(geo.geoGraticule10()))}requestAnimationFrame(frame)}if(matchMedia('(prefers-reduced-motion: reduce)').matches){g.setAttribute('d',pp(features));grid.setAttribute('d',pp(geo.geoGraticule10()))}else requestAnimationFrame(frame)}
-}catch(e){status.textContent='⚠ '+(document.documentElement.lang.startsWith('pl')?'Nie udało się wczytać mapy.':'Map could not be loaded.');}finally{loading=false}}
+}catch(e){stage.hidden=true;old.hidden=false;status.textContent='⚠ '+(document.documentElement.lang.startsWith('pl')?'Nie udało się wczytać mapy.':'Map could not be loaded.');}finally{loading=false}}
 b.addEventListener('click',load);load();
 })();
 
