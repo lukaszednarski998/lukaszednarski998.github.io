@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from './meshopt_decoder.module.js';
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 for(const slot of document.querySelectorAll('[data-rtx-model]')){
@@ -10,7 +11,7 @@ for(const slot of document.querySelectorAll('[data-rtx-model]')){
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
  slot.append(renderer.domElement);
- new GLTFLoader().load(new URL(slot.dataset.rtxModel,import.meta.url).href,g=>{
+ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(new URL(slot.dataset.rtxModel,import.meta.url).href,g=>{
  const model=g.scene;scene.add(model);
  const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
  model.position.sub(center);const radius=size.length()/2;
