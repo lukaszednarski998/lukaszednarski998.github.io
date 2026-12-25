@@ -143,7 +143,7 @@ try {
     strip.replaceChildren(); full.hidden=false; videos.hidden=true;
     detail.showModal(); detail.scrollTop=0; $('.copy').scrollTop=0;
     try{
-      manifest ||= fetch('arcade/media.json?v=20261224-new-games').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+      manifest ||= fetch('arcade/media.json?v=20261225-share3').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
       const data=await manifest;
       if(token!==generation||!detail.open)return;
       list=data[d.catalogId];
@@ -215,7 +215,28 @@ try {
  dialog.showModal();
  }
  button.onclick=()=>openShare(location.href,document.title);
- const detail=document.getElementById('detail'),target=document.getElementById('more');if(detail&&target){const b=document.createElement('button');b.type='button';b.textContent='↗ '+share;b.onclick=()=>openShare(target.href,document.getElementById('title').textContent);target.after(b)}
+ const detail=document.getElementById('detail'),store=document.getElementById('store'),status=detail?.querySelector('.copy .badge');
+ if(detail&&store&&status){
+   const b=button.cloneNode(true);b.id='studioGameShare';b.hidden=true;b.title=share+' · Google Play';b.setAttribute('aria-label',b.title);b.innerHTML=b.innerHTML.replaceAll('studioShareRed','studioGameShareRed');
+   const row=document.createElement('div');row.className='studio-game-share-row';status.before(row);row.append(status,b);
+   const css=document.createElement('style');css.textContent=`
+     #detail .studio-game-share-row{display:flex;align-items:center;gap:12px;min-width:0;margin:6px 0 12px}
+     #detail .studio-game-share-row .badge{margin:0;flex:0 1 auto}
+     #studioGameShare{display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;padding:0;border:1px solid #ff5555;border-radius:10px;background:linear-gradient(145deg,#aaa,#333 25%,#111 70%,#777);cursor:pointer;animation:studioSharePulse 2.4s infinite}
+     #studioGameShare[hidden]{display:none!important}
+     #studioGameShare svg{display:block;width:30px;height:30px}
+     #studioGameShare:hover{filter:brightness(1.35);transform:scale(1.08)}
+     #studioGameShare:focus-visible{outline:2px solid white;outline-offset:3px}
+     @media(max-width:420px){#studioGameShare{width:34px;height:34px}#studioGameShare svg{width:28px;height:28px}}
+     @media(prefers-reduced-motion:reduce){#studioGameShare{animation:none}}
+   `;document.head.append(css);
+   function playURL(){try{const u=new URL(store.href);return !store.hidden&&u.protocol==='https:'&&u.hostname==='play.google.com'&&u.pathname==='/store/apps/details'&&u.searchParams.get('id')?u.href:null}catch(_){return null}}
+   const sync=()=>{b.hidden=!playURL()};
+   new MutationObserver(sync).observe(store,{attributes:true,attributeFilter:['href','hidden']});
+   new MutationObserver(sync).observe(detail,{attributes:true,attributeFilter:['open']});
+   b.onclick=()=>{const u=playURL();if(u)openShare(u,document.getElementById('title').textContent.trim())};
+   sync();
+ }
 })();
 
 /* Decorative holographic world */
