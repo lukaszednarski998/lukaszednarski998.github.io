@@ -1,4 +1,5 @@
-const artURL='https://lukaszednarski998.github.io/privacy-policy.html/assets/rtx-promo-20261231/banner.webp?v=1';
+const artBase='https://lukaszednarski998.github.io/privacy-policy.html/assets/rtx-promo-20261231/';
+const artwork={watch:artBase+'watch.webp?v=2',phone:artBase+'phone.webp?v=2'};
 const clips={watch:'https://lukaszednarski998.github.io/privacy-policy.html/assets/new-games-20261224/counterfront-3d/video.mp4',phone:'https://lukaszednarski998.github.io/watch-games-world/media-20261219/fragstorm-arena-3d/d5c9bfd507be40.mp4'};
 const slogans={en:"YOU DON'T NEED IT TO PLAY IT",pl:'NIE POTRZEBUJESZ TEGO, ABY GRAĆ',de:'DU BRAUCHST DAS NICHT ZUM SPIELEN',fr:"PAS BESOIN DE ÇA POUR JOUER",es:'NO LO NECESITAS PARA JUGAR',it:'NON TI SERVE PER GIOCARE','pt-br':'VOCÊ NÃO PRECISA DISSO PARA JOGAR',ja:'プレイするのに これは必要ない',ko:'게임을 즐기는 데 필요하지 않습니다','zh-cn':'畅玩游戏，不需要它',tr:'OYUN OYNAMAK İÇİN BUNA İHTİYACIN YOK',id:'KAMU TAK MEMBUTUHKANNYA UNTUK BERMAIN',ru:'ДЛЯ ИГРЫ ЭТО НЕ НУЖНО',uk:'ДЛЯ ГРИ ЦЕ НЕ ПОТРІБНО'};
 const banner=document.querySelector('.rtx-banner-row');
@@ -23,14 +24,14 @@ if(banner){
    @media(prefers-reduced-motion:reduce){.rtx-v2 .cross{animation:none}}
   `;document.head.append(style);banner.classList.add('rtx-v2');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const makeFan=(cx,cy,r,id)=>`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id})"><image href="${artURL}" x="0" y="0" width="2172" height="724"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="1.3s" repeatCount="indefinite" ${reduced?'begin="indefinite"':''}/></image></g>`;
+  const makeFan=(cx,cy,rx,ry,id,url,width,height)=>`<g transform="translate(${cx} ${cy}) scale(${rx} ${ry})"><clipPath id="${id}"><circle cx="0" cy="0" r="1"/></clipPath><g clip-path="url(#${id})"><image href="${url}" x="${-cx/rx}" y="${-cy/ry}" width="${width/rx}" height="${height/ry}" preserveAspectRatio="none"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.8s" repeatCount="indefinite" ${reduced?'begin="indefinite"':''}/></image></g></g>`;
   function populate(el,kind){
-   const w=kind==='watch',prefix=w?'rw':'rp',x=w?0:1280,width=w?750:892;
-   const fans=w?[[447,341,35],[532,337,35],[625,331,35]]:[[1859,339,35],[1948,337,35],[2039,333,35]];
-   const parts=fans.map(([cx,cy,r],i)=>makeFan(cx,cy,r,prefix+i)).join('');
-   const screen=w?'<foreignObject x="107" y="190" width="146" height="146"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;border-radius:50%"><video muted="muted" playsinline="playsinline" loop="loop" preload="none" aria-hidden="true"></video></div></foreignObject>':'<foreignObject x="1324" y="186" width="359" height="197"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;border-radius:2%"><video muted="muted" playsinline="playsinline" loop="loop" preload="none" aria-hidden="true"></video></div></foreignObject>';
-   const cross=w?'M 405 276 L 683 420 M 683 276 L 405 420':'M 1817 276 L 2090 420 M 2090 276 L 1817 420';
-   el.innerHTML=`<svg viewBox="${x} 115 ${width} 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${w?'COUNTERFRONT 3D':'FRAGSTORM ARENA 3D'}"><image href="${artURL}" x="0" y="0" width="2172" height="724"/>${parts}${screen}<g class="cross" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${cross}" stroke="#64030a" stroke-width="27"/><path d="${cross}" stroke="#f01120" stroke-width="19"/><path d="${cross}" stroke="#ff9b9e" stroke-width="3"/></g></svg>`;
+   const w=kind==='watch',prefix=w?'rw':'rp',width=w?1752:1774,height=w?897:887,url=artwork[kind];
+   const fans=w?[[1001,479,85,96],[1218,462,92,101],[1459,434,96,105]]:[[1180,435,66,74],[1345,422,68,76],[1525,401,70,78]];
+   const parts=fans.map(([cx,cy,rx,ry],i)=>makeFan(cx,cy,rx,ry,prefix+i,url,width,height)).join('');
+   const screen=w?'<foreignObject x="184" y="136" width="376" height="382"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;border-radius:50%"><video muted="muted" playsinline="playsinline" loop="loop" preload="none" aria-hidden="true"></video></div></foreignObject>':'<foreignObject x="148" y="134" width="706" height="382"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;clip-path:polygon(7% 0,93% 0,100% 13%,100% 87%,93% 100%,7% 100%,0 87%,0 13%)"><video muted="muted" playsinline="playsinline" loop="loop" preload="none" aria-hidden="true"></video></div></foreignObject>';
+   const cross=w?'M 915 350 L 1595 584 M 1595 300 L 915 610':'M 1100 330 L 1620 558 M 1620 290 L 1100 565';
+   el.innerHTML=`<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${w?'COUNTERFRONT 3D':'FRAGSTORM ARENA 3D'}"><image href="${url}" x="0" y="0" width="${width}" height="${height}"/>${parts}${screen}<g class="cross" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${cross}" stroke="#64030a" stroke-width="42"/><path d="${cross}" stroke="#f01120" stroke-width="28"/><path d="${cross}" stroke="#ff9b9e" stroke-width="4"/></g></svg>`;
    const video=el.querySelector('video');video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
    let visible=false,loaded=false;const sync=()=>{if(visible&&!document.hidden&&!reduced){if(!loaded){video.src=clips[kind];video.load();loaded=true;}const p=video.play();if(p&&p.catch)p.catch(()=>{});}else video.pause();};
    if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync();},{rootMargin:'100px'}).observe(el);}else{visible=true;sync();}
