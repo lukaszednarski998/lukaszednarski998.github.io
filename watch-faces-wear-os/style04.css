@@ -26,3 +26,8 @@
 @media(max-width:970px){.catalog04 .filters{grid-template-columns:repeat(4,minmax(0,1fr))}.catalog04 .filter{padding:9px 10px;font-size:14px;min-height:57px}}
 @media(max-width:700px){.catalog-controls.catalog04{gap:9px;padding:10px 0 14px;margin-top:3px}.catalog04 .filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.catalog04 .filter{min-height:58px;padding:8px 7px;gap:5px;font-size:12px}.catalog04 .filter svg{width:20px;height:20px}.catalog04 .filter small{font-size:10px}.catalog04 .search input{font-size:15px}}
 @media(max-width:435px){.catalog04 .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog04 .filter{font-size:13px;min-height:50px;padding:8px 10px}}
+
+/* Give longer translated category names enough room without clipped letters. */
+@media(min-width:1251px){.catalog04 .filter{padding-inline:10px;gap:7px}.catalog04 .filter svg{width:23px;height:23px}.catalog04 .filter-name{font-size:14px}.catalog04 .filter[data-group=futuristic] .filter-name{font-size:13px}}
+.catalog04 .filter-name{hyphens:auto;overflow-wrap:normal;word-break:normal}
+@media(max-width:700px){.catalog04 .filter-name{overflow-wrap:anywhere}}
